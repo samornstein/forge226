@@ -19,6 +19,7 @@ S={'type':'string'};I={'type':'integer'};O={'type':'object'}
 def spec(name,description,props,required=(),read=True):
  return {'name':'forge226_'+name,'description':description,'inputSchema':{'type':'object','properties':props,'required':list(required),'additionalProperties':False},'annotations':{'readOnlyHint':read,'destructiveHint':False,'openWorldHint':name in ('strava_connect','strava_sync','strava_disconnect','garmin_connect','garmin_sync','garmin_sync_wellness','garmin_sync_all','tracking_sync')}}
 TOOLS=[
+ spec('weekly_forecast','Review the four completed weeks before the requested week, verify Garmin coverage through Sunday, and compare a proposed run target against the completed baseline. Optionally supply athlete-confirmed prior-week totals when Garmin is incomplete.',{'athlete_id':S,'week':S,'reported_run':O,'proposed_run':O},('athlete_id',)),
  spec('tracking_review','Read the private weekly training review, compliance, next actions and saved lessons.',{'athlete_id':S,'week':S},('athlete_id',)),
  spec('tracking_sync','Sync Garmin activities, original FITs and available wellness into local tracking storage.',{'athlete_id':S,'days':I,'detail_limit':I},('athlete_id',),False),
  spec('status','Inspect runtime and available integrations. Does not expose credentials.',{}),
@@ -48,6 +49,7 @@ TOOLS=[
  spec('save_plan_draft','Save a full canonical state as a versioned draft and validate it. Does not activate. parent_version must match current active version, or null for first plan.',{'athlete_id':S,'state':O,'parent_version':{'type':['integer','null']}},('athlete_id','state','parent_version'),False),
  spec('prepare_schedule_change','Validate a schedule preview against the active version and save a reviewable draft.',{'athlete_id':S,'request':O},('athlete_id','request'),False),
  spec('activate_plan','Activate a validated, reviewed draft after athlete authorization. expected_active must match current active version or null.',{'athlete_id':S,'version':I,'expected_active':{'type':['integer','null']}},('athlete_id','version','expected_active'),False),
+ spec('dashboard_plan_snapshot','Export only the validated active training calendar for authorized dashboard publication. Returns a file path without any actual workouts, wellness, or credentials.',{'athlete_id':S},('athlete_id',),False),
  spec('export_dashboard','Generate HTML and portable state from the selected saved plan with latest evidence/check-ins. No external publishing. Returns absolute file paths.',{'athlete_id':S,'version':I},('athlete_id',),False),
  spec('garmin_status','Read last verified Garmin Personal API connection status, token expiry and sync receipts. Does not expose secrets or contact Garmin.',{'athlete_id':S},('athlete_id',)),
  spec('garmin_connect','Start a local private key-entry page for the official Garmin Personal API. The athlete creates their own key and accepts Garmin terms directly, then enters the key outside chat. Verifies account before saving.',{'athlete_id':S},('athlete_id',),False),
@@ -93,6 +95,9 @@ class App:
   if not tool:raise ValueError('Unknown tool')
   validate_args(args,tool['inputSchema']);a=args;aid=a.get('athlete_id');n=name.removeprefix('forge226_')
   if aid:self.store.athlete(aid)
+  if n=='weekly_forecast':
+   from weekly_forecast import from_app
+   return from_app(self,aid,a.get('week'),a.get('reported_run'),a.get('proposed_run'))
   if n=='tracking_review':
    from tracker import read_snapshot
    report=read_snapshot(self,aid,a.get('week'))
@@ -101,7 +106,7 @@ class App:
    from tracker_import import sync_tracker
    self.require_source(aid,'garmin')
    return sync_tracker(self.garmin,aid,a.get('days'),a.get('detail_limit',12))
-  if n=='status':return {'version':'0.12.0','storage':str(self.store.root),'athletes':len(self.store.athletes()),'garmin':'Official Personal API plus ZIP/JSON/CSV uploads','strava':'Local read-only OAuth; configuration and user consent required','genericImport':'Explicitly mapped CSV/JSON/ZIP workouts or wellness from any source; no universal live API','optionalData':True,'fitTcx':'FIT available in private tracker with Garmin FIT SDK; TCX unsupported','persistence':'Local SQLite plus separate restricted credentials; no cloud sync','garminLimits':{'activityDays':730,'activityRecordLimit':2000,'wellnessDays':90,'wellnessFields':['sleepHours','hrvMs']},'calendarViews':['month','week','day']}
+  if n=='status':return {'version':'0.12.2','storage':str(self.store.root),'athletes':len(self.store.athletes()),'garmin':'Official Personal API plus ZIP/JSON/CSV uploads','strava':'Local read-only OAuth; configuration and user consent required','genericImport':'Explicitly mapped CSV/JSON/ZIP workouts or wellness from any source; no universal live API','optionalData':True,'fitTcx':'FIT available in private tracker with Garmin FIT SDK; TCX unsupported','persistence':'Local SQLite plus separate restricted credentials; no cloud sync','garminLimits':{'activityDays':730,'activityRecordLimit':2000,'wellnessDays':90,'wellnessFields':['sleepHours','hrvMs']},'calendarViews':['month','week','day']}
   if n=='compare_builds':
    from analysis import compare_builds
    return compare_builds(self.enabled_records(aid),a['windows'])
@@ -198,6 +203,9 @@ class App:
    state.setdefault('changes',[]).append({'cause':'schedule change','reason':'Athlete schedule preview','scope':'session','moves':a['request']['moves']})
    return self.store.draft(aid,state,plan['state']['version'])
   if n=='activate_plan':return self.store.activate(aid,a['version'],a['expected_active'])
+  if n=='dashboard_plan_snapshot':
+   from dashboard_snapshot import export_plan_snapshot
+   return export_plan_snapshot(self.store,aid)
   if n=='export_dashboard':
    plan=self.store.plan(aid,a.get('version'))
    if not plan:raise ValueError('No saved plan; finish intake and create a draft first.')
@@ -250,7 +258,7 @@ def main():
     if ident is None:continue
     if method=='initialize':
      requested=params.get('protocolVersion');version=requested if requested in ('2024-11-05','2025-03-26','2025-06-18','2025-11-25') else '2025-06-18'
-     result={'protocolVersion':version,'capabilities':{'tools':{'listChanged':False}},'serverInfo':{'name':'forge226','version':'0.12.0'},'instructions':'Start with forge226_status and list_athletes. Keep credentials outside conversation. Never activate a plan without athlete authorization.'}
+     result={'protocolVersion':version,'capabilities':{'tools':{'listChanged':False}},'serverInfo':{'name':'forge226','version':'0.12.2'},'instructions':'Start with forge226_status and list_athletes. Keep credentials outside conversation. Never activate a plan without athlete authorization.'}
     elif method=='ping':result={}
     elif method=='tools/list':result={'tools':TOOLS}
     elif method=='tools/call':

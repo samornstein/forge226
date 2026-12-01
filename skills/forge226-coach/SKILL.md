@@ -30,8 +30,8 @@ Use the plugin data store reported by `forge226_status`; place shared exports at
 | Start a plan / assess my background | Intake, then analysis, then planning |
 | Import workouts / analyze fitness or a session | [Analysis](references/analysis.md); preserve raw evidence and report coverage |
 | Research a race / build or revise strategy | [Planning](references/planning.md); verify race contract |
-| Build calendar / revise this week / travel change | Planning plus [state](references/state.md); make a versioned draft |
-| Check readiness / review last week | Analysis and planning; prioritize the smallest supported change |
+| Build calendar / revise this week / travel change | Planning plus [state](references/state.md); use the weekly forecast check for near-term targets backed by actuals |
+| Check readiness / review last week | Analysis and planning; use the weekly forecast check before proposing the next week |
 | Open/update my dashboard or workbook | [Outputs](references/outputs.md); render saved state without inventing fresh coaching |
 | Continue from Forge226 | State import guidance; map only supplied/exported data |
 
@@ -51,6 +51,12 @@ Before drafting or revising a season, apply the race-demand and historical-block
 6. Save a new version and render HTML, Excel or both from the same canonical data. Deliver links and practical next steps.
 
 Allow questions and analysis without changing the plan. Weekly review concerns the next seven days by default; do not regenerate the season for every missed session. For advanced athletes explain intended stimulus, tradeoffs, execution cues, confidence and race relevance. Use simpler language for novices without reducing constraint checks.
+
+### Forecast a week from actual training
+
+Before drafting or revising a week based on training history, run the [weekly forecast check](references/data-tools.md#weekly-forecast-from-actual-training) for the target week. Check coverage through the previous Sunday and reconcile the latest completed week against the preceding three. Compare run miles, minutes, distinct days, longest sessions and quality work where supported. If Garmin is stale or a refresh fails, use the athlete's confirmed totals or label the forecast provisional. Treat unverified days as unknown. For manual-only athletes, use their reported totals and context. Never downshift a week solely because the last two days are missing or because several training days were consecutive.
+
+Choose a repeat, progression or reduction based on repeatability, recovery, the season phase, travel and availability. A large week shows what the athlete completed once. Inspect the preceding weeks and how the athlete absorbed the work before repeating it or building on it. Explain material changes in volume or frequency with the specific reason. Prefer one progression at a time. Check the final prescription against the evidence by passing its summed run mileage, minutes and distinct days back to the forecast tool. Show the dated daily table with miles and estimated time, other training, weekly totals, and a short rationale tied to the previous actuals.
 
 ## Invariants
 

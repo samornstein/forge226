@@ -1,4 +1,4 @@
-# Forge226 Coach — local plugin 0.12.0
+# Forge226 Coach — local plugin 0.12.2
 
 This package includes the coaching skill AND working data tools. Keep the complete folder together; SKILL.md alone cannot provide the integrations.
 
@@ -29,6 +29,8 @@ Live access for other services uses a verified host connector when one is availa
 From the plugin folder on your Mac, run `sh bin/tracking.command` or `python3 server/tracker_web.py`. The tracker opens at http://127.0.0.1:48226 and reads your existing Forge226 athlete store. Use **Sync Garmin** to fetch new workouts and recovery. The same week view pairs your active plan with recorded sessions.
 
 Use **Training load** for estimated stress and CTL, ATL and TSB. Add dated test results under **Performance** to calibrate actual scores. Use **Race readiness** for rehearsal evidence and **Weekly review** for proposed adjustments. A proposed adjustment becomes a validated plan version after you approve it. The local plan link renders the current active version. A hosted plan remains a separate publication.
+
+When you ask for a weekly forecast, Forge226 checks that recent Garmin activity coverage includes Sunday, compares the last completed week with the preceding three, and flags material proposed reductions for review.
 
 The tracking service binds to this computer only. Private workouts, health readings and credentials stay in the local store. See [Garmin data, FIT setup, backups and optional scheduled sync](TRACKING-DATA.md).
 
@@ -64,7 +66,7 @@ The analysis tools calculate coverage-qualified completed-week comparisons, benc
 
 Ask for an assessment, strategy or calendar. New plans are stored as drafts, checked against schedule constraints and reviewed before activation. Specific requests to apply a change authorize it after checks. Concurrent/stale revisions cannot silently overwrite the active plan. Old versions remain in the database.
 
-Ask “Update my dashboard” to generate an HTML snapshot and portable state from the stored plan with current imported evidence. Excel output uses the host's spreadsheet tools. This plugin has no built-in Excel writer or hosted dashboard.
+Ask “Update my dashboard” to generate an HTML snapshot and portable state from the stored plan with current imported evidence. Excel output uses the host's spreadsheet tools. This plugin has no built-in Excel writer or site hosting. For an existing compatible hosted dashboard, Forge226 can prepare a validated, plan-only snapshot for authorized publication through the dashboard’s connected tools. See [hosted dashboard updates](skills/forge226-coach/references/outputs.md#existing-dashboards-with-hosted-plan-storage).
 
 ## Storage and privacy
 

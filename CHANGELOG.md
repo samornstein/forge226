@@ -1,4 +1,12 @@
-## 0.11.0
+## 0.12.2
+
+- Check the final Garmin activity date before using weekly totals to prescribe the next week's running.
+- Compare the last completed week with prior weeks and flag material proposed reductions for review.
+
+## 0.12.1
+
+- Export a validated, plan-only snapshot for owner-authorized updates to an existing hosted dashboard.
+- Document how to publish plan changes through a connected dashboard while retaining the existing Site and audience.
 
 ## 0.12.0
 
@@ -6,6 +14,7 @@
 - Added weekly execution review, estimated load and the taper forecast, performance benchmarks, and race evidence.
 - Added approval-based local plan revisions and saved lessons for future plans.
 
+## 0.11.0
 
 Planning briefs, race-block comparisons, linked progression, structured repeats and distance, plan-only hosting, schedule previews and version-checked move drafts.
 
