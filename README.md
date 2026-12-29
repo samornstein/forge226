@@ -1,4 +1,4 @@
-# Forge226 Coach — local plugin 0.12.2
+# Forge226 Coach — local plugin 0.14.0
 
 This package includes the coaching skill AND working data tools. Keep the complete folder together; SKILL.md alone cannot provide the integrations.
 
@@ -106,3 +106,9 @@ The coach asks one stage at a time: (1) goal/timing and experience, (2) sport ba
 Share this complete ZIP. Friends can extract it, supply it to their desktop assistant and say “Help me build my training plan.” Each person authorizes their own accounts; uploads and manual coaching remain valid alternatives. Use the included installer or your host's local-plugin update workflow to install this release. Downloading the ZIP alone does not update an already installed copy. The package does not modify your athlete database; it preserves the default data-store path and existing version checks.
 
 See CHANGELOG.md for implementation and verification scope.
+
+Existing installations should read [the upgrade guide](UPGRADE.md) first.
+
+### Coaching source PDFs
+
+The optional owner-private source library supports live mirrored-folder discovery, page-level extraction, source filtering and precise PDF citations. It never alters the athlete database or syncs files to another service. See [Knowledge Library](KNOWLEDGE-LIBRARY.md). Without a local mirror, use the authorized host Drive connector and verify actual PDF pages.

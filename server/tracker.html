@@ -2374,6 +2374,35 @@
           btn("Review adjustment", preview),
         );
       }
+      function developmentPanels(d) {
+        if (!d) return [];
+        const sports = [...new Set(d.weeks.flatMap(w => Object.keys(w.sports)))].sort();
+        const item = (name, content) => el("div", {class:"review-item"}, el("strong",{},name),text(content));
+        const trends = sports.map(sport => {
+          const rows = d.weeks.map(w => w.sports[sport] || {});
+          const max = Math.max(1,...rows.flatMap(r => [r.logged || 0,r.planned || 0]));
+          return el("details", {class:"card"}, el("summary",{},sport+" · last 8 weeks"),
+            rows.map((r,i) => el("div",{class:"review-item"},
+              el("small",{},d.weeks[i].start+"   ·   "+(r.logged ?? "—")+" logged / "+(r.planned ?? "—")+" planned min"),
+              ["logged","planned"].map((k,j) => el("div",{style:{marginTop:"3px",height:"6px",
+                width:(100*(r[k]||0)/max)+"%",background:j?"#8999ae":"#14b8a6",borderRadius:"4px"}})))));
+        });
+        return [
+          panel("Training by sport", text("Through "+d.asOf+" · teal logged, gray planned. "+d.caution),
+            d.duplicates ? msg("Possible duplicates excluded. Totals provisional.") : null,
+            trends.length ? trends : msg("No comparable training records.")),
+          panel("Season checkpoints",d.blocks.length ? d.blocks.map(b =>
+            item(b.startDate+" – "+b.endDate+" · "+b.focus,
+              "Progress: "+b.progressIf+" / Repeat: "+b.repeatIf+" / Reduce: "+b.reduceIf)) : msg("No blocks recorded.")),
+          panel("Recovery context",text("Recent 7-day median / preceding 28-day median. A dash means insufficient coverage."),
+            d.wellness.length ? d.wellness.map(w=>item(w.metric+" · "+w.source,
+              (w.median7 ?? "—")+" / "+(w.medianPrior28 ?? "—")+" · "+w.days+" / "+w.baselineDays+" days · latest "+w.last)) : msg("No observations.")),
+          panel("FIT coverage",el("details",{},el("summary",{},d.activities.filter(a=>a.decoded).length+" of "+d.activities.length+" activities decoded"),
+            d.activities.map(a=>item(a.date+" · "+a.sport,a.laps+" laps · "+Object.keys(a.channels).join(", "))))),
+          panel("Coaching decisions", d.decisions.length ? d.decisions.map(x =>
+            item(x.decision, x.why+" · Expected: "+x.expected+" · "+(x.due?"Review due ":"Review ")+x.reviewOn+" · "+(x.outcome||"Pending outcome"))) : msg("No confirmed decisions."))
+        ];
+      }
       function review(s) {
         const r = s.review || {};
         const notes = el("textarea", {
@@ -2412,6 +2441,7 @@
               ? s.proposals.map((p) => proposalBox(p, s))
               : msg("No plan revisions proposed for this week."),
           ),
+          ...developmentPanels(s.development),
           panel(
             "Lessons for the next plan",
             (s.lessons || []).map((l) =>

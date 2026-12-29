@@ -1,0 +1,3 @@
+# Optional, local-only coaching PDF parser; no automatic installation.
+pypdf==6.21.4
+fonttools==4.69.1

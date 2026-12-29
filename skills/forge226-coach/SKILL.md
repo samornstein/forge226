@@ -7,6 +7,10 @@ description: Run an ongoing endurance coaching workflow with athlete intake, adv
 
 Bring the Forge226 coaching workflow into a file-backed Work project. Support beginner through advanced triathletes and single-sport athletes. Use the athlete's own data; never seed a new athlete with the author's profile. This skill contains instructions, reusable references and runnable dashboard/validation tools. This plugin also supplies local storage, Garmin uploads, official Garmin Personal API and read-only Strava tools. It keeps its own database, separate from the native Forge226 app.
 
+## Ongoing coaching and audits
+
+For a returning athlete, recognize natural requests to audit, plan, adjust for travel or interpret execution. Follow [evidence and collaboration](references/integrated-review.md) before prescribing. Do not wait for the athlete to mention their shared library. For material prescriptions consult [the original PDF library workflow](references/source-library.md), including live discovery, page verification, and evidence traceability. Use only authorized host connectors. Keep simple questions narrow. In an audit, start at race demands and pause there. Never equate a review, a preference or a previous activation with approval of a new draft.
+
 ## First-run behavior
 
 A plain request such as “Help me build my training plan” is enough when this package is supplied. Follow [first run](references/first-run.md) if tools are missing. Begin intake; arrange installation only at the step needing imports/connections or plugin persistence, with normal host permissions. Do not require the athlete to request installation or verification by name. Keep intake, source setup and plan creation in this same chat. If installed tools are absent, use the same-chat runtime described in first-run.md when local execution is permitted; do not redirect the athlete to a new chat or require a handoff. Manual coaching must not be blocked by absent data connections.
@@ -47,7 +51,7 @@ Before drafting or revising a season, apply the race-demand and historical-block
 2. Assess current training, discipline-specific experience, goal feasibility and uncertainty before proposing progression. Keep time and qualification goals separate.
 3. Draft a race-specific framework with measurable block checkpoints and progression/repeat/reduction criteria; invite athlete feedback. Preserve an existing approved strategy unless change is requested or evidence calls it into question.
 4. Generate a complete provisional dated calendar with detailed near-term prescriptions.
-5. Validate constraints, review coaching logic and show the proposed change. A draft is not the active plan. Explicit approval or an explicit request to apply a specific revision authorizes activation after checks pass. Broad permission already given for routine revisions need not be requested again.
+5. Validate constraints, review coaching logic and show the proposed change. A draft is not the active plan. Explicit approval or an explicit request to apply a specific revision authorizes activation after checks pass. Supply approved_version only for the exact draft authorized. Publication requires its own scope.
 6. Save a new version and render HTML, Excel or both from the same canonical data. Deliver links and practical next steps.
 
 Allow questions and analysis without changing the plan. Weekly review concerns the next seven days by default; do not regenerate the season for every missed session. For advanced athletes explain intended stimulus, tradeoffs, execution cues, confidence and race relevance. Use simpler language for novices without reducing constraint checks.

@@ -110,7 +110,7 @@ class CoachingWorkflow(unittest.TestCase):
         state=coached(self.a)
         draft=self.call('save_plan_draft',state=state,parent_version=None)
         self.assertTrue(draft['validation']['passed'],draft)
-        self.call('activate_plan',version=draft['version'],expected_active=None)
+        self.call('activate_plan',version=draft['version'],approved_version=draft['version'],expected_active=None)
         out=self.call('export_dashboard')
         exported=json.loads(Path(out['state']).read_text())
         self.assertEqual(exported['assessment']['track'],'completion')
@@ -130,7 +130,7 @@ class CoachingWorkflow(unittest.TestCase):
         self.assertIn('separate time goal',Path(out['html']).read_text())
     def test_travel_revision_preserves_active_until_approved(self):
         first=self.call('save_plan_draft',state=coached(self.a),parent_version=None)
-        self.call('activate_plan',version=first['version'],expected_active=None)
+        self.call('activate_plan',version=first['version'],approved_version=first['version'],expected_active=None)
         state=self.call('get_plan')['state']
         state['exceptions']=[{'startDate':'2026-11-13','endDate':'2026-11-13','reason':'Travel','slots':{'AM':{'enabled':False,'minutes':0},'PM':{'enabled':False,'minutes':0}}}]
         state['reviewDecisions']=[{'date':'2026-11-10','action':'reschedule','evidence':'Athlete supplied travel dates','reason':'No training window Friday','changes':'Drop Friday ride; no catch-up overload','nextReviewDate':'2026-11-17'}]
@@ -140,7 +140,7 @@ class CoachingWorkflow(unittest.TestCase):
         good=self.call('save_plan_draft',state=state,parent_version=first['version'])
         self.assertTrue(good['validation']['passed'],good)
         self.assertEqual(self.app.store.active_version(self.a),first['version'])
-        self.call('activate_plan',version=good['version'],expected_active=first['version'])
+        self.call('activate_plan',version=good['version'],approved_version=good['version'],expected_active=first['version'])
         self.assertEqual(self.call('get_plan',version=first['version'])['state']['sessions'][4]['minutes'],45)
     def test_qualification_claim_needs_event_evidence(self):
         state=coached(self.a,'qualification');state['assessment']['qualification']['status']='verified'

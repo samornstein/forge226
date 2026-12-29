@@ -75,7 +75,7 @@ class ChatSession(unittest.TestCase):
         self.call('save_profile',athlete_id=aid,profile={'goal':'synthetic first event'},expected_revision=1)
         draft=self.call('save_plan_draft',athlete_id=aid,state=fixture(aid),parent_version=None)
         self.assertTrue(draft['validation']['passed'])
-        self.call('activate_plan',athlete_id=aid,version=draft['version'],expected_active=None)
+        self.call('activate_plan',athlete_id=aid,version=draft['version'],approved_version=draft['version'],expected_active=None)
         output=self.call('export_dashboard',athlete_id=aid)
         self.assertTrue(Path(output['html']).exists())
         self.stop();self.start()

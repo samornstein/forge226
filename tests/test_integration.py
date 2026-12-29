@@ -64,16 +64,16 @@ class Integration(unittest.TestCase):
  def test_plan_activation_and_stale_draft(self):
   d=self.call('save_plan_draft',athlete_id=self.a,state=fixture(self.a),parent_version=None);self.assertTrue(d['validation']['passed']);self.assertIsNone(self.app.store.active_version(self.a))
   other=self.call('save_plan_draft',athlete_id=self.a,state=fixture(self.a),parent_version=None)
-  self.call('activate_plan',athlete_id=self.a,version=d['version'],expected_active=None)
-  with self.assertRaises(ValueError):self.call('activate_plan',athlete_id=self.a,version=other['version'],expected_active=d['version'])
+  self.call('activate_plan',athlete_id=self.a,version=d['version'],approved_version=d['version'],expected_active=None)
+  with self.assertRaises(ValueError):self.call('activate_plan',athlete_id=self.a,version=other['version'],approved_version=other['version'],expected_active=d['version'])
   self.assertEqual(self.app.store.active_version(self.a),d['version'])
  def test_invalid_plan_cannot_activate(self):
   state=fixture(self.a);state['sessions'][0]['minutes']=80;d=self.call('save_plan_draft',athlete_id=self.a,state=state,parent_version=None)
   self.assertFalse(d['validation']['passed'])
-  with self.assertRaises(ValueError):self.call('activate_plan',athlete_id=self.a,version=d['version'],expected_active=None)
+  with self.assertRaises(ValueError):self.call('activate_plan',athlete_id=self.a,version=d['version'],approved_version=d['version'],expected_active=None)
  def test_review_required(self):
   state=fixture(self.a);state['review']={};d=self.call('save_plan_draft',athlete_id=self.a,state=state,parent_version=None)
-  with self.assertRaises(ValueError):self.call('activate_plan',athlete_id=self.a,version=d['version'],expected_active=None)
+  with self.assertRaises(ValueError):self.call('activate_plan',athlete_id=self.a,version=d['version'],approved_version=d['version'],expected_active=None)
  def test_plan_identity(self):
   with self.assertRaises(ValueError):self.call('save_plan_draft',athlete_id=self.b,state=fixture(self.a),parent_version=None)
  def test_export_escaped_state_no_credentials(self):
@@ -143,7 +143,7 @@ class Integration(unittest.TestCase):
  def test_manual_only_no_upload_required(self):
   self.call('configure_source',athlete_id=self.a,provider='manual',mode='manual',enabled=True)
   state=fixture(self.a);draft=self.call('save_plan_draft',athlete_id=self.a,state=state,parent_version=None)
-  self.call('activate_plan',athlete_id=self.a,version=draft['version'],expected_active=None)
+  self.call('activate_plan',athlete_id=self.a,version=draft['version'],approved_version=draft['version'],expected_active=None)
   self.assertEqual(self.call('list_activities',athlete_id=self.a)['total'],0)
   self.assertEqual(self.call('sources',athlete_id=self.a)['preferences'][0]['mode'],'manual')
  def test_generic_workout_mapping(self):
