@@ -152,6 +152,25 @@ def digest_file(path):
     return h.hexdigest()
 
 
+def week_match(text, week):
+    """Literal labels (including letter-spaced designs), or printed table row.
+    Return a candidate and match kind; never infer a week from a page number.
+    """
+    digits = r"\s*".join(str(week))
+    label = re.search(r'(?<![a-z])(?:w\s*e\s*e\s*k|wk)\s*[:#.-]?\s*0?'
+                      + digits + r'(?!\d)', text, flags=re.I)
+    if label:
+        return label, 'literal-week-label'
+    weekdays = sum(bool(re.search(r'\b'+d+r'\b', text, re.I)) for d in (
+        'mon(?:day)?','tue(?:sday)?','wed(?:nesday)?','thu(?:rsday)?',
+        'fri(?:day)?','sat(?:urday)?','sun(?:day)?'))
+    if weekdays >= 3 and re.search(r'\bweeks?\b', text, re.I):
+        row = re.search(r'(?m)^[ \t]*0?'+str(week)+r'(?=[ \t]{2,}|[ \t]*\|)', text)
+        if row:
+            return row, 'candidate-table-row'
+    return None, None
+
+
 class Library:
     def __init__(self, data_root, extractor=None):
         self.data_root = Path(data_root)
@@ -392,7 +411,7 @@ class Library:
                     body = row['content']
                     low = body.casefold()
                     # Week must appear on the physical page; no hallucinated week-to-page mapping.
-                    w = re.search(r'\b(?:week|wk)\s*[:#.-]?\s*0?'+str(week)+r'\b', low) if week else None
+                    w, match_kind = week_match(body, week) if week else (None, None)
                     if week and not w:
                         continue
                     if terms and not all(t in low or t in name for t in terms):
@@ -401,10 +420,10 @@ class Library:
                     start = w.start() if w else next((low.find(t) for t in terms if t in low), 0)
                     excerpt = body[max(0,start-width):start+450].strip()
                     results.append({'source': doc, 'physicalPage': row['page'],
-                                    'excerpt': excerpt, 'score': score})
+                                    'excerpt': excerpt, 'score': score, 'weekMatchKind': match_kind})
         results.sort(key=lambda x: (-x['score'], x['source']['relativePath'], x['physicalPage']))
         return {'matches': results[:limit], 'totalMatches': len(results), 'sync': receipt,
-                'note': 'Literal week hits are candidates; verify the actual table or surrounding pages. '
+                'note': 'Week labels and table-row hits are candidates; verify the actual table or surrounding pages. '
                         'Text extraction may reorder tables; inspect the PDF before quoting prescriptions.'}
 
     def page(self, source, page, offset=0):

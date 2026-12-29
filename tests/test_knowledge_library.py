@@ -128,6 +128,12 @@ class LibraryTests(unittest.TestCase):
         self.manifest([dict(relativePath=f'04 - Running/{n}.pdf',sourceId='R1') for n in ('One','Two')])
         with self.assertRaisesRegex(ValueError,'Ambiguous'):
             self.lib.page('R1',1)
+    def test_letter_spaced_week_and_numbered_table(self):
+        self.file('02 - Swimming/Spaced.pdf','W E E K  1 7  \n 3 x 200\fW E E K  1 8')
+        self.file('04 - Running/Table.pdf','Week  Mon  Tue  Wed  Thu  Fri\n 4    Rest   Easy   Tempo')
+        self.assertEqual(self.lib.search('',week=17)['totalMatches'],1)
+        result = self.lib.search('',week=4)['matches'][0]
+        self.assertEqual(result['weekMatchKind'],'candidate-table-row')
     def test_duplicate_and_permissions(self):
         for n in ('One','Two'):
             self.file(f'04 - Running/{n}.pdf','Week 2 interval')
