@@ -21,7 +21,7 @@ def spec(name,description,props,required=(),read=True):
 TOOLS=[
  spec('knowledge_status','Inspect optional owner-private coaching library configuration and parser availability. No network.',{}),
  spec('knowledge_sync','Refresh the private PDF page cache from the owner-configured mirrored coaching folder. Never changes source files or athlete data.',{},(),False),
- spec('knowledge_catalog','List locally discovered coaching PDFs and provenance. Filters: discipline (swim, bike, run, triathlon, strength, etc.), kind (plan, research, resource).',{'discipline':S,'kind':S,'limit':I,'offset':I}),
+ spec('knowledge_catalog','List locally discovered coaching PDFs and provenance. Filters: discipline (swim, bike, run, triathlon, strength, etc.), kind (plan/training_plan, research, resource).',{'discipline':S,'kind':S,'limit':I,'offset':I}),
  spec('knowledge_search','Find literal PDF page matches in the private coaching library; automatically refresh from local mirror. Optional source ID, exact week number, discipline, kind. Verify original tables before quoting.',{'query':S,'discipline':S,'kind':S,'source':S,'week':I,'limit':I},('query',)),
  spec('knowledge_page','Read a one-based physical PDF page with source ID, URL (if cataloged), provenance and offset continuation. Automatically refresh private mirror.',{'source':S,'page':I,'offset':I},('source','page')),
  spec('compare_work_laps','Compare selected one-based FIT work laps. selection contains laps (ordered array) and channel (averagePower, averageSpeed or averageHr).',{'athlete_id':S,'activity_id':S,'selection':O},('athlete_id','activity_id','selection')),
@@ -144,7 +144,7 @@ class App:
    from tracker_import import sync_tracker
    self.require_source(aid,'garmin')
    return sync_tracker(self.garmin,aid,a.get('days'),a.get('detail_limit',12))
-  if n=='status':return {'version':'0.14.0','storage':str(self.store.root),'athletes':len(self.store.athletes()),'garmin':'Official Personal API plus ZIP/JSON/CSV uploads','strava':'Local read-only OAuth; configuration and user consent required','genericImport':'Explicitly mapped CSV/JSON/ZIP workouts or wellness from any source; no universal live API','optionalData':True,'fitTcx':'FIT available in private tracker with Garmin FIT SDK; TCX unsupported','persistence':'Local SQLite plus separate restricted credentials; no cloud sync','garminLimits':{'activityDays':730,'activityRecordLimit':2000,'wellnessDays':90,'wellnessFields':['sleepHours','hrvMs']},'calendarViews':['month','week','day']}
+  if n=='status':return {'version':'0.14.1','storage':str(self.store.root),'athletes':len(self.store.athletes()),'garmin':'Official Personal API plus ZIP/JSON/CSV uploads','strava':'Local read-only OAuth; configuration and user consent required','genericImport':'Explicitly mapped CSV/JSON/ZIP workouts or wellness from any source; no universal live API','optionalData':True,'fitTcx':'FIT available in private tracker with Garmin FIT SDK; TCX unsupported','persistence':'Local SQLite plus separate restricted credentials; no cloud sync','garminLimits':{'activityDays':730,'activityRecordLimit':2000,'wellnessDays':90,'wellnessFields':['sleepHours','hrvMs']},'calendarViews':['month','week','day']}
   if n=='compare_builds':
    from analysis import compare_builds
    return compare_builds(self.enabled_records(aid),a['windows'])
@@ -299,7 +299,7 @@ def main():
     if ident is None:continue
     if method=='initialize':
      requested=params.get('protocolVersion');version=requested if requested in ('2024-11-05','2025-03-26','2025-06-18','2025-11-25') else '2025-06-18'
-     result={'protocolVersion':version,'capabilities':{'tools':{'listChanged':False}},'serverInfo':{'name':'forge226','version':'0.14.0'},'instructions':'Start with forge226_status, forge226_list_athletes and forge226_get_context. For coaching, follow the skill. Use knowledge_status and page-level local PDF retrieval if configured; use authorized host connectors for live Drive evidence and verify source access. Keep credentials outside conversation. Never activate a plan without athlete authorization.'}
+     result={'protocolVersion':version,'capabilities':{'tools':{'listChanged':False}},'serverInfo':{'name':'forge226','version':'0.14.1'},'instructions':'Start with forge226_status, forge226_list_athletes and forge226_get_context. For coaching, follow the skill. Use knowledge_status and page-level local PDF retrieval if configured; use authorized host connectors for live Drive evidence and verify source access. Keep credentials outside conversation. Never activate a plan without athlete authorization.'}
     elif method=='ping':result={}
     elif method=='tools/list':result={'tools':TOOLS}
     elif method=='tools/call':

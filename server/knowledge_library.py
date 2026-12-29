@@ -55,9 +55,23 @@ def normalize_path(value):
     return unicodedata.normalize('NFC', str(value).strip().replace('\\', '/'))
 
 
-def canonical_discipline(value):
+def canonical_discipline(value, fallback=''):
     text = str(value or '').strip().casefold()
-    return ALIASES.get(text, text)
+    direct = ALIASES.get(text, text)
+    categories = set(FOLDERS.values()) | {'other'}
+    if direct in categories:
+        return direct
+    # Catalog discipline cells can be specific topics ("Cycling / durability").
+    # Retain the original label separately and normalize the routing category.
+    head = re.split(r'\s*[|/:—–]\s*', text, maxsplit=1)[0].strip()
+    candidate = ALIASES.get(head, head)
+    return candidate if candidate in categories else (fallback or direct)
+
+
+def canonical_kind(value):
+    text = re.sub(r'[\s-]+', '_', str(value or '').strip().casefold())
+    return {'plan':'training_plan','trainingplan':'training_plan',
+            'paper':'research','study':'research'}.get(text,text)
 
 
 def guessed_metadata(rel):
@@ -259,10 +273,14 @@ class Library:
 
     def _metadata(self, rel, entries):
         base = guessed_metadata(rel)
+        fallback_discipline = base['discipline']
         row = entries.get(normalize_path(rel))
         if row:
             base.update({k: v for k, v in row.items() if v})
-        base['discipline'] = canonical_discipline(base['discipline'])
+        base['disciplineLabel'] = base['discipline']
+        base['kindLabel'] = base['kind']
+        base['discipline'] = canonical_discipline(base['discipline'], fallback_discipline)
+        base['kind'] = canonical_kind(base['kind'])
         base['catalogMatched'] = bool(row)
         base['relativePath'] = rel
         return base
@@ -377,7 +395,7 @@ class Library:
     @staticmethod
     def _matches(doc, discipline, kind):
         return (not discipline or doc['discipline'] == canonical_discipline(discipline)) and (
-            not kind or doc['kind'].casefold() == kind.casefold())
+            not kind or doc['kind'] == canonical_kind(kind))
 
     @staticmethod
     def _select(docs, source):

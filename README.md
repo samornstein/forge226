@@ -1,4 +1,4 @@
-# Forge226 Coach — local plugin 0.14.0
+# Forge226 Coach — local plugin 0.14.1
 
 This package includes the coaching skill AND working data tools. Keep the complete folder together; SKILL.md alone cannot provide the integrations.
 
