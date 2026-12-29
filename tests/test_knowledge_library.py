@@ -134,6 +134,19 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(self.lib.search('',week=17)['totalMatches'],1)
         result = self.lib.search('',week=4)['matches'][0]
         self.assertEqual(result['weekMatchKind'],'candidate-table-row')
+    def test_catalog_normalizes_actual_kind_and_granular_discipline(self):
+        self.file('03 - Cycling/A.pdf','Week 2 threshold')
+        self.file('13 - Original Research Library/03 - Cycling/B.pdf','Threshold study')
+        self.manifest([
+            dict(relativePath='03 - Cycling/A.pdf',kind='training_plan',discipline='cycling'),
+            dict(relativePath='13 - Original Research Library/03 - Cycling/B.pdf',
+                 kind='research',discipline='Cycling — durability under prior exercise'),
+        ])
+        self.assertEqual(self.lib.catalog(discipline='bike',kind='plan')['total'],1)
+        self.assertEqual(self.lib.catalog(discipline='cycling',kind='training_plan')['total'],1)
+        result = self.lib.search('threshold',discipline='bike',kind='research')['matches'][0]['source']
+        self.assertEqual(result['discipline'],'bike')
+        self.assertEqual(result['disciplineLabel'],'Cycling — durability under prior exercise')
     def test_duplicate_and_permissions(self):
         for n in ('One','Two'):
             self.file(f'04 - Running/{n}.pdf','Week 2 interval')
@@ -213,7 +226,7 @@ class RealPDFTests(unittest.TestCase):
                               input=''.join(json.dumps(m)+'\n' for m in messages),
                               capture_output=True,text=True,env=env,timeout=20,check=True)
         rows = [json.loads(line)['result'] for line in proc.stdout.splitlines()]
-        self.assertEqual(rows[0]['serverInfo']['version'],'0.14.0')
+        self.assertEqual(rows[0]['serverInfo']['version'],'0.14.1')
         self.assertIn('forge226_knowledge_page',{x['name'] for x in rows[1]['tools']})
         self.assertFalse(rows[2]['isError'])
         self.assertIn('threshold',rows[2]['structuredContent']['text'])

@@ -1,3 +1,7 @@
+## 0.14.1
+
+- Normalize plan/training_plan kind aliases and granular discipline topics for actual catalog filtering, preserving original category labels.
+
 ## 0.14.0
 
 - Add optional owner-private incremental PDF page index, catalog metadata, page citations, local search, and explicit host-connector freshness/fallback instructions. No athlete database schema change or Drive credential handling.
