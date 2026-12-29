@@ -193,7 +193,10 @@ def read_snapshot(app, aid, week=None):
             ready.append(dict(label='Nutrition practice',value=intake,detail=f"{c['date']} · {acts[k].get('name','Workout')} · Fluid {c.get('fluid','—')} mL · GI {c.get('gi','unrecorded')}",activityId=k,date=c['date']))
             break
     ready.extend(dict(label='Upcoming rehearsal',value=s['date'],detail=s['title']+' · '+s.get('details','')) for s in sorted(sessions,key=lambda s:s['date']) if cutoff<=s['date'] and 'rehearsal' in s['title'].lower())
-    return dict(week=week,today=today,version=state.get('version'),sessions=rows,activities=actual,totals=totals,metrics=metrics,recovery=recovery,alerts=alerts,
+    from coach_review import report, context
+    development=report(state,activities,recovery,details,day(cutoff))
+    development['decisions']=context(store,aid,as_of=today,notes=notes)['decisions']
+    return dict(development=development,week=week,today=today,version=state.get('version'),sessions=rows,activities=actual,totals=totals,metrics=metrics,recovery=recovery,alerts=alerts,
                 review=dict(wins=wins,slips=slips,next=next_steps),proposals=proposals,readiness=ready[:10],lessons=sorted(notes['lesson'].values(),key=lambda x:x['date'],reverse=True),
                 adjacentSessions=[s for s in sessions if str(day(week)-timedelta(days=7))<=s['date']<=str(day(end)+timedelta(days=7))],
                 matchCandidates=[dict(a,id=k) for k,a in acts.items() if str(day(week)-timedelta(days=7))<=a['date']<=str(day(end)+timedelta(days=7))],

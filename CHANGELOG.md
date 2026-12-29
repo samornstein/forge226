@@ -1,3 +1,11 @@
+## 0.14.0
+
+- Add optional owner-private incremental PDF page index, catalog metadata, page citations, local search, and explicit host-connector freshness/fallback instructions. No athlete database schema change or Drive credential handling.
+
+## 0.13.0 candidate
+
+- Add integrated coaching review, decision history, workout checks and offline preflight. See UPGRADE.md.
+
 ## 0.12.2
 
 - Check the final Garmin activity date before using weekly totals to prescribe the next week's running.

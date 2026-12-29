@@ -83,7 +83,7 @@ Strava data are activity summaries, not full streams. No Garmin password login, 
 ## Coaching state and plan changes
 Read forge226_get_context and forge226_get_plan. Activity records come from forge226_list_activities; computed duration analysis from forge226_analyze. Keep unknown completion separate from confirmed missed sessions. The analysis reports provisional cross-source duplicate candidates; originals are preserved.
 
-Readiness is persisted with forge226_save_checkin. For plans, build the canonical state from state.md; include review.type=self-review or independent-review (only when true), review.decision=pass or needs_changes, and review.issues. Call forge226_save_plan_draft with the current active parent_version or null. Show validation and concrete changes. Call forge226_activate_plan only after user authorization for that change, with expected_active matching the version read. Stale parents or failed checks cannot activate. Earlier explicitly authorized changes do not need another permission round.
+Readiness is persisted with forge226_save_checkin. For plans, build the canonical state from state.md; include review.type=self-review or independent-review (only when true), review.decision=pass or needs_changes, and review.issues. Call forge226_save_plan_draft with the current active parent_version or null. Show validation and concrete changes. Call forge226_activate_plan only after user authorization for that change, with approved_version equal to the explicitly authorized target and expected_active matching the version read. Stale parents or failed checks cannot activate. Earlier explicitly authorized changes do not need another permission round.
 
 Export with forge226_export_dashboard. It uses the saved plan plus the latest imported activities/check-ins and returns HTML/state paths. Excel generation uses available host spreadsheet tools from that exported state. The plugin does not silently update the original Forge226 desktop database or host a public dashboard.
 
@@ -131,3 +131,7 @@ Garmin alone is sufficient when it contains the athlete's history. Repeated Garm
 - Verified TLS uses Python trust configuration with a macOS system-certificate fallback only when defaults are missing. Never disable verification. Network, TLS, form validation and API rejection are different failures; explain the observed category, not an unsupported diagnosis that the key is wrong.
 - Keys go only into the private form. Use the exact newly displayed Personal API key without prefixes or quotes. Optional expiry is metadata, may be left blank, and does not alter Garmin's real expiration. Dates are checked against the selected athlete's timezone. Never print raw exceptions, request headers, response tokens or key values while troubleshooting.
 - After form success, verify account status and perform the already-requested initial import. Do not stop at connection success or ask again for import permission.
+
+### Original coaching PDF evidence
+
+Use knowledge_status, knowledge_catalog, knowledge_search, knowledge_page and knowledge_sync for the optional owner-private local mirror. See [source library](source-library.md). No automatic remote Drive OAuth or sync; use authorized host connector live discovery when appropriate. PDF extraction is not proof of document completeness.

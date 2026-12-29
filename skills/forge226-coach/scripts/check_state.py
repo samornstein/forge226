@@ -122,7 +122,10 @@ def validate(s):
         limit=min(capacity_week,cap) if cap is not None else capacity_week
         if minutes>limit: fail(f'Week {week}: {minutes:g} exceeds cap {limit:g}')
     errors.extend(validate_coaching(s))
-    return {'passed':not errors,'errors':errors,'weeklyTrainingMinutes':{str(k):v for k,v in sorted(weeks.items())},'weeklyRequiredMinutes':{str(k):requiredweeks[k] for k in sorted(weeks)},'raceMinutes':race_total,'scope':'Structural and time constraints only; coaching review required.'}
+    from coach_checks import evaluate
+    checks=evaluate(s)
+    errors.extend(checks['errors'])
+    return {'passed':not errors,'coachingWarnings':checks['warnings'],'errors':errors,'weeklyTrainingMinutes':{str(k):v for k,v in sorted(weeks.items())},'weeklyRequiredMinutes':{str(k):requiredweeks[k] for k in sorted(weeks)},'raceMinutes':race_total,'scope':'Structural and time constraints only; coaching review required.'}
 if __name__=='__main__':
     try:
         result=validate(json.load(open(sys.argv[1])))
