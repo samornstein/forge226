@@ -39,3 +39,6 @@ Do not require the athlete to name each file. Use authorized host Drive/Pages to
 ## Maintenance
 
 For newly acquired materials verify permissions, original source, completeness, extraction and page labels, archive allowed full PDFs by discipline, update the private catalog and evidence register, and retest retrieval. No routine sync job is installed. Refresh is on demand through the existing workflow. Don't change sharing permissions, purchase or reconstruct unavailable sources. Remove expired source claims from the catalog and verify new editions separately; never overwrite unrelated materials or athlete history.
+
+## Multi-family discovery and design review (0.15.0)
+Use forge226_knowledge_candidates to search alternative workout structures and research terms with explicit discipline/kind filters, grouped by family. A single refresh precedes the searches, and each family yields document-diverse page leads, query counts and truncation warnings. No semantic retrieval or automatic adaptation is claimed. Open source pages and apply [the design loop](skills/forge226-coach/references/workout-design-loop.md) before using forge226_workout_design_review. No source, athlete record or plan is modified.

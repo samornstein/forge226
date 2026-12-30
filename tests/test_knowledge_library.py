@@ -88,6 +88,25 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(self.lib.search('intervals')['totalMatches'],1)
         p.unlink()
         self.assertEqual(self.lib.search('intervals')['totalMatches'],0)
+    def test_multi_family_candidates_diversify_and_refresh_once(self):
+        self.file('04 - Running/A.pdf','Week 1 threshold threshold threshold\fWeek 2 threshold threshold\fWeek 3 threshold')
+        self.file('04 - Running/B.pdf','Week 5 threshold continuous')
+        self.file('13 - Original Research Library/04 - Running/C.pdf','Research recovery')
+        request={'families':[{'family':'threshold','queries':[{'query':'threshold','discipline':'run'}]},
+                             {'family':'research','queries':[{'query':'recovery','kind':'research'}]}],
+                 'limitPerFamily':2}
+        with patch.object(self.lib,'sync',wraps=self.lib.sync) as sync:
+            result=self.lib.candidates(request)
+            self.assertEqual(sync.call_count,1)
+        family=result['families'][0]
+        self.assertEqual(family['totalDistinctPages'],4)
+        self.assertEqual(family['distinctSources'],2)
+        self.assertEqual(len({x['source']['id'] for x in family['matches']}),2)
+        self.assertTrue(family['truncated'])
+        self.assertEqual(result['families'][1]['queries'][0]['totalMatches'],1)
+        self.assertEqual(result['families'][1]['matches'][0]['source']['kind'],'research')
+        with self.assertRaises(ValueError):self.lib.candidates({'families':[]})
+
     def test_provenance_hash_and_pages(self):
         rel = '02 - Swimming/Plan.pdf'
         p = self.file(rel,'Week 1 aerobic\fWeek 17 3 x 100')
@@ -210,6 +229,11 @@ class RealPDFTests(unittest.TestCase):
             new = self.root/'04 - Running'/'New.pdf'
             make_pdf(new,['Week 5 2 x 8 minutes at threshold'])
             self.assertEqual(app.call('forge226_knowledge_search',{'query':'threshold'})['totalMatches'],3)
+            leads=app.call('forge226_knowledge_candidates',{'request':{'families':[
+                {'family':'workouts','queries':[{'query':'threshold','kind':'plan'}]},
+                {'family':'science','queries':[{'query':'threshold','kind':'research'}]}]}})
+            self.assertEqual(leads['families'][0]['matches'][0]['source']['sourceId'],'P1')
+            self.assertEqual(leads['families'][1]['distinctSources'],1)
             self.assertEqual(app.store.active_version(athlete),draft['version'])
             self.assertEqual(hashlib.sha256(app.store.path.read_bytes()).hexdigest(),before)
         finally:
@@ -226,7 +250,7 @@ class RealPDFTests(unittest.TestCase):
                               input=''.join(json.dumps(m)+'\n' for m in messages),
                               capture_output=True,text=True,env=env,timeout=20,check=True)
         rows = [json.loads(line)['result'] for line in proc.stdout.splitlines()]
-        self.assertEqual(rows[0]['serverInfo']['version'],'0.14.1')
+        self.assertEqual(rows[0]['serverInfo']['version'],'0.15.0')
         self.assertIn('forge226_knowledge_page',{x['name'] for x in rows[1]['tools']})
         self.assertFalse(rows[2]['isError'])
         self.assertIn('threshold',rows[2]['structuredContent']['text'])

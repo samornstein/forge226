@@ -85,6 +85,12 @@ Read forge226_get_context and forge226_get_plan. Activity records come from forg
 
 Readiness is persisted with forge226_save_checkin. For plans, build the canonical state from state.md; include review.type=self-review or independent-review (only when true), review.decision=pass or needs_changes, and review.issues. Call forge226_save_plan_draft with the current active parent_version or null. Show validation and concrete changes. Call forge226_activate_plan only after user authorization for that change, with approved_version equal to the explicitly authorized target and expected_active matching the version read. Stale parents or failed checks cannot activate. Earlier explicitly authorized changes do not need another permission round.
 
+For example, if the athlete explicitly approved draft 25 while version 24 is active, call `forge226_activate_plan` with:
+
+```json
+{"athlete_id": "<athlete ID>", "version": 25, "approved_version": 25, "expected_active": 24}
+```
+
 Export with forge226_export_dashboard. It uses the saved plan plus the latest imported activities/check-ins and returns HTML/state paths. Excel generation uses available host spreadsheet tools from that exported state. The plugin does not silently update the original Forge226 desktop database or host a public dashboard.
 
 ## Persistence and sharing
@@ -135,3 +141,6 @@ Garmin alone is sufficient when it contains the athlete's history. Repeated Garm
 ### Original coaching PDF evidence
 
 Use knowledge_status, knowledge_catalog, knowledge_search, knowledge_page and knowledge_sync for the optional owner-private local mirror. See [source library](source-library.md). No automatic remote Drive OAuth or sync; use authorized host connector live discovery when appropriate. PDF extraction is not proof of document completeness.
+
+## Workout design feedback loop (0.15.0)
+Use forge226_knowledge_candidates to discover varied original-source page leads and forge226_workout_design_review to compute the workout comparison and check its evidence receipt. See [workout design loop](workout-design-loop.md) for inputs. Both keep the active plan and decisions unchanged; the library may refresh only its private cache. Review arithmetic is not a coaching or citation validation.

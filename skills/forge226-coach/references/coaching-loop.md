@@ -1,6 +1,6 @@
 # Assess, prescribe, observe, adjust
 
-Use this reference for every new plan and substantive coaching revision. Set `coachingVersion: 1` on new plans. Preserve existing plans; add these fields when next revising them, using current evidence rather than inventing historical judgments. State/schema details are in [state.md](state.md).
+Use this reference for every new plan and substantive coaching revision. For material key-workout and series design, also follow [workout design loop](workout-design-loop.md), which makes source discovery, comparison, prescription and observed outcome explicit. Set `coachingVersion: 1` on new plans. Preserve existing plans; add these fields when next revising them, using current evidence rather than inventing historical judgments. State/schema details are in [state.md](state.md).
 
 ## 1. Assessment before calendar
 

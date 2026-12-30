@@ -1,3 +1,9 @@
+## 0.15.0
+
+- Added a mandatory source-to-prescription design loop for material key-workout series, with explicit keep/adopt/adapt/replace comparison, original prescription and scientific transfer, complete structured dose, and observed outcome gates.
+- Added read-only multi-family lexical discovery with document-diverse page leads and query coverage.
+- Added a non-saving workout-design receipt and arithmetic comparison tool. Existing athlete data, plan approval, validation and publishing paths are unchanged.
+
 ## 0.14.1
 
 - Normalize plan/training_plan kind aliases and granular discipline topics for actual catalog filtering, preserving original category labels.
