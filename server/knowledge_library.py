@@ -410,8 +410,18 @@ class Library:
 
     def search(self, query, *, discipline='', kind='', source='', week=None, limit=12):
         receipt = self.sync()
-        if not isinstance(query, str) or len(query) > 500 or type(limit) != int or not 1 <= limit <= MAX_RESULTS:
-            raise ValueError('Query maximum 500 characters; limit 1–30')
+        if type(limit) != int or not 1 <= limit <= MAX_RESULTS:
+            raise ValueError('Limit 1–30')
+        results = self._search_matches(query, discipline=discipline, kind=kind, source=source, week=week)
+        return {'matches': results[:limit], 'totalMatches': len(results), 'sync': receipt,
+                'note': 'Week labels and table-row hits are candidates; verify the actual table or surrounding pages. '
+                        'Text extraction may reorder tables; inspect the PDF before quoting prescriptions.'}
+
+    def _search_matches(self, query, *, discipline='', kind='', source='', week=None):
+        if not isinstance(query, str) or len(query) > 500:
+            raise ValueError('Query maximum 500 characters')
+        if any(not isinstance(x,str) or len(x)>500 for x in (discipline,kind,source)):
+            raise ValueError('Filters must be short strings')
         if week is not None and (type(week) != int or not 1 <= week <= 100):
             raise ValueError('Week must be 1–100')
         terms = list(dict.fromkeys(re.findall(r'\w+', query.casefold())))
@@ -440,9 +450,70 @@ class Library:
                     results.append({'source': doc, 'physicalPage': row['page'],
                                     'excerpt': excerpt, 'score': score, 'weekMatchKind': match_kind})
         results.sort(key=lambda x: (-x['score'], x['source']['relativePath'], x['physicalPage']))
-        return {'matches': results[:limit], 'totalMatches': len(results), 'sync': receipt,
-                'note': 'Week labels and table-row hits are candidates; verify the actual table or surrounding pages. '
-                        'Text extraction may reorder tables; inspect the PDF before quoting prescriptions.'}
+        return results
+
+    def candidates(self, request):
+        """Search multiple concept families once per refresh; diversify by document.
+        The query set is supplied by the coach, not semantic/LLM extraction.
+        Results are page leads, never transcriptions of a validated workout.
+        """
+        if not isinstance(request,dict) or set(request)-{'families','limitPerFamily'}:
+            raise ValueError('Provide families and optional limitPerFamily')
+        families=request.get('families')
+        limit=request.get('limitPerFamily',6)
+        if not isinstance(families,list) or not 1<=len(families)<=8:
+            raise ValueError('Provide 1–8 search families')
+        if type(limit)!=int or not 1<=limit<=8:
+            raise ValueError('Use limitPerFamily 1–8')
+        total_queries=0
+        names=set()
+        for family in families:
+            if not isinstance(family,dict) or set(family)!={'family','queries'}:
+                raise ValueError('Each family needs a name and queries')
+            name=family['family']
+            if not isinstance(name,str) or not name.strip() or len(name)>120 or name.casefold() in names:
+                raise ValueError('Use distinct nonblank search family names')
+            names.add(name.casefold())
+            queries=family['queries']
+            if not isinstance(queries,list) or not 1<=len(queries)<=4:
+                raise ValueError('Use 1–4 literal queries per family')
+            total_queries+=len(queries)
+            if total_queries>20:
+                raise ValueError('At most 20 queries per request')
+            for q in queries:
+                if not isinstance(q,dict) or 'query' not in q or set(q)-{'query','discipline','kind','week'}:
+                    raise ValueError('Each query needs query and optional discipline, kind, week')
+        receipt=self.sync()
+        output=[]
+        for family in families:
+            found={}
+            query_receipts=[]
+            for q in family['queries']:
+                matches=self._search_matches(**q)
+                query_receipts.append(dict(q,totalMatches=len(matches),
+                                           distinctSources=len({h['source']['id'] for h in matches})))
+                for hit in matches:
+                    key=(hit['source']['id'],hit['physicalPage'])
+                    if key not in found or hit['score']>found[key]['score']:
+                        found[key]=hit
+            ranked=sorted(found.values(),key=lambda h:(-h['score'],h['source']['relativePath'],h['physicalPage']))
+            buckets={}
+            for hit in ranked:
+                buckets.setdefault(hit['source']['id'],[]).append(hit)
+            # Keep one lead from each document before another lead from any document.
+            # Ranking is lexical and approximate across different queries.
+            diversified=[]
+            while len(diversified)<limit and any(buckets.values()):
+                for hits in buckets.values():
+                    if hits and len(diversified)<limit:
+                        diversified.append(hits.pop(0))
+            output.append(dict(family=family['family'],queries=query_receipts,
+                               distinctSources=len(buckets),totalDistinctPages=len(ranked),
+                               matches=diversified,truncated=len(ranked)>len(diversified)))
+        return dict(families=output,sync=receipt,
+                    note='Lexical leads diversified by source, not an exhaustive or ranked coaching recommendation. '
+                         'Inspect the actual page, week/day, adjacent progression and research before use. '
+                         'No-match is a query result, not proof of absent evidence; try alternate terms or the host.')
 
     def page(self, source, page, offset=0):
         self.sync()

@@ -9,7 +9,7 @@ Bring the Forge226 coaching workflow into a file-backed Work project. Support be
 
 ## Ongoing coaching and audits
 
-For a returning athlete, recognize natural requests to audit, plan, adjust for travel or interpret execution. Follow [evidence and collaboration](references/integrated-review.md) before prescribing. Do not wait for the athlete to mention their shared library. For material prescriptions consult [the original PDF library workflow](references/source-library.md), including live discovery, page verification, and evidence traceability. Use only authorized host connectors. Keep simple questions narrow. In an audit, start at race demands and pause there. Never equate a review, a preference or a previous activation with approval of a new draft.
+For a returning athlete, recognize natural requests to audit, plan, adjust for travel or interpret execution. Follow [evidence and collaboration](references/integrated-review.md) before prescribing. Do not wait for the athlete to mention their shared library. For material prescriptions consult [the original PDF library workflow](references/source-library.md), including live discovery, page verification, and evidence traceability. For substantive key-workout or progression reviews, follow [the source-to-prescription design loop](references/workout-design-loop.md): discover alternative families, examine original workouts and research, compare keep/adopt/adapt/replace, produce the executable dose, and close the loop with measured outcomes. Run the comparison receipt tool before presenting material changes. Use only authorized host connectors. Keep simple questions narrow. In an audit, start at race demands and pause there. Never equate a review, a preference or a previous activation with approval of a new draft.
 
 ## First-run behavior
 
@@ -23,68 +23,7 @@ The database is authoritative for profiles, workout and wellness records, source
 
 ## Start or resume
 
-Infer the requested mode and inspect supplied project files first. For a new athlete, read [intake](references/intake.md) and follow its guided stages: goals/experience → sport baseline → recovery/motivation/preferences → AM/PM availability → life constraints → optional data/output choices. Ask only the current stage; recap briefly and explain the next step. Beginner/intermediate/advanced and similar-event history guide language and support, while actual capability is assessed per sport. Use already supplied evidence without requesting files at the beginning. Keep the agreed concise ZIP/CSV/JSON, Garmin/WHOOP/Strava and Excel examples in the FINAL optional-data stage. Do not offer FIT/TCX parsing. For an established athlete, read [state](references/state.md), load their saved state, report the latest plan version and evidence date, and ask only what is missing for the requested action. Resume the saved intake stage rather than starting over. If multiple athlete states are present, establish which athlete before merging anything. Keep source uploads read-only.
-
-Use the plugin data store reported by `forge226_status`; place shared exports at the returned paths. Never put personal records inside this distributable skill. File persistence is only where files actually exist; do not claim global memory or cross-device synchronization. In a new environment, request the athlete's saved state if it is not available.
-
-## Select the workflow
-
-| Request | Read and execute |
-| --- | --- |
-| Start a plan / assess my background | Intake, then analysis, then planning |
-| Import workouts / analyze fitness or a session | [Analysis](references/analysis.md); preserve raw evidence and report coverage |
-| Research a race / build or revise strategy | [Planning](references/planning.md); verify race contract |
-| Build calendar / revise this week / travel change | Planning plus [state](references/state.md); use the weekly forecast check for near-term targets backed by actuals |
-| Check readiness / review last week | Analysis and planning; use the weekly forecast check before proposing the next week |
-| Open/update my dashboard or workbook | [Outputs](references/outputs.md); render saved state without inventing fresh coaching |
-| Continue from Forge226 | State import guidance; map only supplied/exported data |
-
-When a reference describes standalone file storage, use the plugin tools as the source of truth and retain JSON exports for handoff. Read only the references needed. Use available spreadsheet/document/browser skills when relevant to actual artifact production. Discover connected tools before claiming a service is available. No API keys, private backend URLs, separate model subscriptions or background server are required for the file-based workflow. Use the host's model and tools.
-
-Read [the coaching loop](references/coaching-loop.md) when creating or revising a plan: assess feasibility, select discipline-specific progression, link sessions to measurable blocks, and save evidence-based review decisions. New plans use the additive coachingVersion 1 fields in state.md.
-
-## Coaching sequence
-
-Before drafting or revising a season, apply the race-demand and historical-block comparison in references/analysis.md. Carry the resulting priorities into the dated calendar and verify their progression through peak and taper.
-
-1. Establish the athlete, exact goal/race dates, evidence and schedule constraints.
-2. Assess current training, discipline-specific experience, goal feasibility and uncertainty before proposing progression. Keep time and qualification goals separate.
-3. Draft a race-specific framework with measurable block checkpoints and progression/repeat/reduction criteria; invite athlete feedback. Preserve an existing approved strategy unless change is requested or evidence calls it into question.
-4. Generate a complete provisional dated calendar with detailed near-term prescriptions.
-5. Validate constraints, review coaching logic and show the proposed change. A draft is not the active plan. Explicit approval or an explicit request to apply a specific revision authorizes activation after checks pass. Supply approved_version only for the exact draft authorized. Publication requires its own scope.
-6. Save a new version and render HTML, Excel or both from the same canonical data. Deliver links and practical next steps.
-
-Allow questions and analysis without changing the plan. Weekly review concerns the next seven days by default; do not regenerate the season for every missed session. For advanced athletes explain intended stimulus, tradeoffs, execution cues, confidence and race relevance. Use simpler language for novices without reducing constraint checks.
-
-### Forecast a week from actual training
-
-Before drafting or revising a week based on training history, run the [weekly forecast check](references/data-tools.md#weekly-forecast-from-actual-training) for the target week. Check coverage through the previous Sunday and reconcile the latest completed week against the preceding three. Compare run miles, minutes, distinct days, longest sessions and quality work where supported. If Garmin is stale or a refresh fails, use the athlete's confirmed totals or label the forecast provisional. Treat unverified days as unknown. For manual-only athletes, use their reported totals and context. Never downshift a week solely because the last two days are missing or because several training days were consecutive.
-
-Choose a repeat, progression or reduction based on repeatability, recovery, the season phase, travel and availability. A large week shows what the athlete completed once. Inspect the preceding weeks and how the athlete absorbed the work before repeating it or building on it. Explain material changes in volume or frequency with the specific reason. Prefer one progression at a time. Check the final prescription against the evidence by passing its summed run mileage, minutes and distinct days back to the forecast tool. Show the dated daily table with miles and estimated time, other training, weekly totals, and a short rationale tied to the previous actuals.
-
-## Invariants
-
-- Guide one intake stage at a time; collect qualitative recovery, motivation and preferences, and leave optional uploads/connections to the end. Reuse supplied evidence and save progress; do not repeat questions to fill optional unknowns.
-- Ask event/distance/date and the desired outcome as two separate numbered questions, using intake.md; do not merge them into one “Your goal” question. Skip already-answered questions.
-- One combined intake question per relevant sport. Use the structured seven-day AM/PM table. Never re-ask supplied facts in different words.
-- Respect slot minutes, weekly caps, date-specific travel, equipment access and recovery. Capacity is not a target. Never silently move a race or manufacture extra availability.
-- Keep planned and actual records separate. Missing evidence is unknown, not a missed workout or zero fitness.
-- Thresholds require sport, units, date and provenance. Use RPE/talk test when evidence is insufficient. Do not diagnose injuries or prescribe through concerning symptoms. Seek current authoritative guidance for substantive clinical or nutrition claims.
-- No fabricated citations, activity imports, calculated metrics, independent reviews, successful validations or output files. Mark self-review honestly if no separate reviewer was used.
-- Do not combine incompatible load scales into a synthetic fitness score. No injury-risk claims from load ratios or wearable readiness.
-- External uploads, publishing, calendar writes and account changes require user authorization for that action. Ordinary file creation is part of the requested workflow.
-
-## Verification and completion
-
-Run `python3 scripts/check_state.py /path/to/athlete-state.json` before rendering an executable plan. This checks structural and scheduling constraints only; use the coaching review in planning as well. Fix errors or present a clearly blocked draft; never activate a failing draft. If scripts are unavailable, perform checks manually and disclose that limitation.
-
-Run `python3 scripts/render_dashboard.py /path/to/athlete-state.json /path/to/training-dashboard.html` for the bundled local dashboard. For Excel use available spreadsheet tooling following outputs.md. Check rendered outputs and actual totals, not only source text. Save the check result in the generation receipt.
-
-Finish with the state/version used, output links, evidence limitations, changes and the next action. Do not say the skill is installed or connected merely because files were created.
-
-
-## Evidence, recovery and output defaults (0.8)
-Before setting a volume ceiling, use `forge226_history_summary` to examine full imported history and weekday patterns, alongside the recent-window analysis. Separate current re-entry, past sustained capacity and available time. Follow the athlete's explicit build/peak goals and rest-versus-active-recovery preference when supported; do not seed another athlete with example values. Read the new full-history, recovery-preference and all-data-scope guidance in analysis.md, planning.md, intake.md and data-tools.md. The default dashboard uses month/week/day views from saved state. Hosting requires the host's website workflow and does not imply automatic data sync.
+Infer the requested mode and inspect supplied project files first. For a new athlete, read [intake](references/intake.md) and follow its guided stages: goals/experience → sport baseline → recovery/motivation/preferences → AM/PM availability → life constraints → optional data/output choices. Ask only the current stage; recap briefly and explain the next step. Beginner/intermediate/advanced and similar-event history guide language and support, while actual capability is assessed per sport. Use already supplied evidence without requesting files at the beginning. Keep the agreed concise ZIP/CSV…2152 tokens truncated…all-data-scope guidance in analysis.md, planning.md, intake.md and data-tools.md. The default dashboard uses month/week/day views from saved state. Hosting requires the host's website workflow and does not imply automatic data sync.
 
 ## Workout design and review
 When building or revising workouts, consult [the swim, bike and run frameworks](references/workout-frameworks.md) and apply the session-design guidance in references/planning.md. Preserve the athlete's own workout preferences and sport-specific access. Render planned run work from session prescriptions in the dashboard.

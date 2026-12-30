@@ -1,4 +1,6 @@
-# Forge226 0.14.0 upgrade from 0.13.0
+# Forge226 0.15.0 upgrade
+
+Version 0.15.0 adds the read-only workout-design comparison receipt and diverse page-discovery tool. No athlete database schema or saved-plan model change is required. Use the existing preflight and marketplace rollback procedure. The prior 0.14 series compatibility notes below remain relevant.
 
 One release includes coaching context and decision history, eight-week sport and recovery reviews, selected FIT work laps, travel and workout checks, local tracker updates and a collaborative race-to-session review. See skills/forge226-coach/references/integrated-review.md. The hosted dashboard and Garmin transport remain unchanged.
 
@@ -20,4 +22,4 @@ Keep this file private and outside the package. Refresh stale entries manually a
 
 After separate deployment approval, verify a fresh backup by restoring into a new directory. Retain the previous plugin and use the installed marketplace's supported update procedure. Avoid overwriting an existing installation with the fresh installer. Confirm version and tool discovery in a new session, check source retrieval and the local tracker, and repeat the version and data checks before coaching. If checks fail, stop writes and switch back to the retained plugin. Inspect a restored copy before any separately authorized data recovery. Never overwrite the live store.
 
-Plan activation requires explicit user approval of the exact version. The approved_version field records the caller's assertion and cannot authenticate consent.
+Plan activation requires explicit user approval of the exact version. The `approved_version` field records the caller's assertion and cannot authenticate consent. Update any external `forge226_activate_plan` caller to pass the version explicitly approved by the athlete as `approved_version`, the draft being activated as `version`, and the last observed active version as `expected_active` (or `null` if no plan is active). Calls that omit `approved_version` or pass a value different from `version` fail before activation.
