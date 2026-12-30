@@ -290,7 +290,7 @@ class RealPDFTests(unittest.TestCase):
                               input=''.join(json.dumps(m)+'\n' for m in messages),
                               capture_output=True,text=True,env=env,timeout=20,check=True)
         rows = [json.loads(line)['result'] for line in proc.stdout.splitlines()]
-        self.assertEqual(rows[0]['serverInfo']['version'],'0.15.1')
+        self.assertEqual(rows[0]['serverInfo']['version'],'0.15.2')
         self.assertIn('forge226_knowledge_page',{x['name'] for x in rows[1]['tools']})
         self.assertFalse(rows[2]['isError'])
         self.assertIn('threshold',rows[2]['structuredContent']['text'])

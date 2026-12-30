@@ -34,6 +34,20 @@ good workout is a valid decision. A citation is not implementation.
   do not infer missing full-program weeks. A hit, title, or result count is not a workout
   verification. If unavailable, use authorized host connectors and live folder/catalog
   discovery, following source-library.md. Do not claim to have searched every source.
+- For **each target workout modality**, explicitly name it (e.g., controlled cycling
+  sweet spot, sustained swim aerobic repeats, run threshold, race-specific endurance).
+  Search actual external original plan sources for that modality, through plan and
+  outline genres across the relevant discipline and triathlon plans, using multiple
+  synonymous structural/task queries, not just the discipline label or personal
+  workout collection. Inspect distinct original prescriptions from independent
+  plans/authors where available, including the week/day and adjacent progression.
+  Record search attempts, inspected plan IDs and why each is useful or rejected;
+  distinguish wholly different plans from duplicate editions/aliases. Personal
+  workout collections and scientific studies supplement but do not replace this
+  original-plan discovery. If fewer credible originals exist or access is blocked,
+  state actual searches/no-match/access gaps and reason to proceed. Never invent
+  sources, prescribe an adjacent modality as though the exact stimulus matched,
+  or force a finding from every query.
 - Prefer two or more credible independent families when available, including alternatives
   that could displace the baseline. Record coverage, important rejected families and
   specific missing or restricted sources. Breadth is not a quota: stop when the best
@@ -58,7 +72,19 @@ Use all credible pathways as relevant: **KEEP** existing workout, **ADOPT** the
 original structure directly when context fits, **ADAPT** it (state what changes and why),
 or **REPLACE** it with another family or individualized design. Do not force every mode
 or force a modification. Show a meaningful comparison with keep and at least the strongest
-alternative; the gap may itself justify keeping. For a series, compare complete sequences,
+alternative; the gap may itself justify keeping. Before considering a larger dose, show
+an actual alternative that preserves the **baseline modality and prescribed dose** while
+changing a meaningful design lever (rep length/number, ordering, recovery, cadence or
+other structure), where credible. Compare accumulated main-set work time or explicit
+same-unit work distance for interval-based sessions, not merely total session length;
+for endurance without a marked work set compare total duration or complete same-unit
+distance. Explain how intensity anchors and estimated timings compare, and which lever
+changes. If relevant inspected originals exist, adapt one or more to that matched dose
+rather than only using the source's much larger volume as a foil. Do not call equal
+minutes or distance an equal physiological load. Report a specific reason if no
+credible same-dose alternative fits (for example, an unchanged protocol benchmark);
+a poorly supported substitution or unsafe fit is not mandatory. The matched option
+may be rejected in favor of keep or a justified different dose. For a series, compare complete sequences,
 not six isolated winners. Explicitly reject options that make the next key session,
 recovery week or race objective worse.
 
@@ -138,11 +164,21 @@ repeat alternative synonyms or host searches if the result is narrow.
 **forge226_workout_design_review** input `{"review": {...}}`. This is a private, non-saving
 receipt, separate from the saved plan schema. Supply:
 
+- `targetModality` names the actual stimulus/format for this review, not only sport.
 - `sport` (Run/Bike/Swim/Strength/Other), `baselineVersion` (positive integer or
   new/unsaved/unknown), text `scope, phase, limiter, raceDemand, adaptation,
   athleteEvidence, surrounding, constraints, progression`.
 - `sourceSearches`: array of `{family,query,disposition,limitations}` for actual
   searches. Prefer two independent families; `searchGap` explains genuine limitations.
+- `planSearches`: actual modality-targeted original plan searches, as
+  `[{family,query,disposition,limitations,sourceIds:[...]}]`. Source IDs here must
+  identify read original plan/outline records in sources, not a personal collection
+  or an unavailable title. Record no-match and rejected-family attempts with reasons
+  and empty IDs where appropriate. At least two independently identified original
+  plans when available; `planSearchGap` explains any specific limitation. The
+  tool checks receipt identities/links, cited original-plan search lineage, and flags shared authors; it cannot prove
+  search completeness, true independence or correct application. Do not count
+  duplicate editions or renamed sources.
 - `sources`: array of `{id,title,author,year,kind,access,url,locator,readDepth,summary,
   limitations}` with optional one-based `physicalPage`. Year is text (unknown with
   reasons if unavailable). Kind = plan/research/method/collection/athlete. Access =
@@ -164,6 +200,17 @@ receipt, separate from the saved plan schema. Supply:
   time, not necessarily a threshold interval or measured zone. Benchmarks may use
   work role with a benchmark-specific target. Use fractional minutes for seconds.
   For optional extension, compare the complete extended option separately.
+- `doseMatch:{alternativeId,metric,unit?,whyComparable,structureChange}` identifies
+  the full non-keep alternative at the baseline's relevant prescribed amount.
+  Metric is workMinutes or workDistance when baseline has work steps; totalMinutes
+  or totalDistance for endurance without a marked work set. Distance requires
+  complete explicit same-unit applicable step distances; use time comparison
+  (estimated with basis if appropriate) if rest/distance coverage is incomplete.
+  Compare actual different structure/targets, with original-plan source attribution
+  when relevant inspected plans are available; merely renaming a workout fails. If inspected candidates are genuinely not transferable, document the specific planSearchGap rather than pretending the alternate derives from them.
+  `doseMatchGap` explicitly explains a genuine inability to construct a credible
+  comparison without forcing a workout. The tool reports arithmetic and whether
+  main-set target labels differ, not equality of physiological stimulus.
 - `selectedId,whyPreferred,whyNotStrongest,conditions,fallback` as text.
 - `feedback:{reviewWhen,adjustIf,nextAction,metrics:[{metric,baseline,successCriterion,
   comparableConditions}]}`.
