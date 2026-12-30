@@ -2,6 +2,7 @@
 not the truth of a citation, applicability of a study, or physiological safety.
 """
 from math import isfinite
+from urllib.parse import urlsplit
 from plan_workflow import expand_steps
 
 MODES = {'keep', 'adopt', 'adapt', 'replace'}
@@ -30,6 +31,8 @@ def compare(review):
         return value
     def explicit_gap(key):
         return isinstance(review.get(key), str) and bool(review[key].strip())
+    def documented_gap(key):
+        return explicit_gap(key) and review[key].strip().casefold() not in ('none','n/a','na','unknown','not applicable')
     def id_list(obj, name, path, valid_ids, minimum=0):
         values = items(obj, name, path, minimum)
         if any(not isinstance(x, str) or x not in valid_ids for x in values):
@@ -42,7 +45,7 @@ def compare(review):
     if not isinstance(review, dict):
         raise ValueError('Review must be an object')
     require(review, ('scope','phase','limiter','raceDemand','adaptation','athleteEvidence',
-                     'surrounding','constraints','progression'), 'review')
+                     'surrounding','constraints','progression','targetModality'), 'review')
     if review.get('sport') not in SPORTS:
         errors.append('review.sport must be Run, Bike, Swim, Strength or Other')
     if not (type(review.get('baselineVersion')) is int and review['baselineVersion'] >= 1 or
@@ -89,8 +92,56 @@ def compare(review):
             warnings.append(sid + ': limited evidence; do not infer unseen content or full methods.')
         sources[sid] = entry
 
+    # Specific original-plan discovery is separate from generic research/collection
+    # searches. A collection entry, inaccessible title, alias or repeated edition
+    # does not substitute for an inspected independent original.
+    read_plan_ids = set()
+    plan_families = set()
+    for index, search in enumerate(items(review,'planSearches','review',1,12)):
+        path = f'planSearches[{index}]'
+        if not require(search,('family','query','disposition','limitations'),path):
+            continue
+        plan_families.add(search['family'].strip().casefold())
+        for sid in id_list(search,'sourceIds',path,sources):
+            source = sources[sid]
+            if source['kind']!='plan' or source['access'] not in ('full','partial'):
+                errors.append(path + '.sourceIds must identify inspected original plans, not collections or uninspected leads')
+            else:
+                read_plan_ids.add(sid)
+    identities, links, distinct, authors = set(),set(),[],set()
+    for sid in sorted(read_plan_ids):
+        source=sources[sid]
+        identity=(source['author'].strip().casefold(),source['title'].strip().casefold())
+        raw=source['url'].strip()
+        try:
+            url=urlsplit(raw)
+            link=(url.netloc.casefold(),url.path.rstrip('/')) if url.netloc else None
+        except ValueError:
+            errors.append('Invalid original plan URL: '+sid)
+            link=None
+        if identity in identities or (link and link in links):
+            continue
+        identities.add(identity)
+        if link:
+            links.add(link)
+        distinct.append(sid)
+        authors.add(identity[0])
+    if len(distinct)<2 and not documented_gap('planSearchGap'):
+        errors.append('Compare multiple independently identified, inspected original plans for this target modality, or document the specific search/no-match/access gap')
+    elif len(distinct)<2:
+        warnings.append('Fewer than two original plan candidates; modality-specific applicability remains provisional, not a completeness claim.')
+    if len(distinct)>=2 and len(authors)<2:
+        warnings.append('Original plan candidates share an author; explain their independence and seek other relevant authors where available.')
+    if documented_gap('planSearchGap'):
+        warnings.append('Original-plan discovery limitations disclosed; search breadth is not independently verified.')
+    plan_discovery=dict(targetModality=review.get('targetModality'),searchFamilies=len(plan_families),
+                        inspectedOriginalPlanIds=sorted(read_plan_ids),
+                        distinctOriginalPlanIds=distinct,gapDisclosed=documented_gap('planSearchGap'))
+
     options = {}
     metrics = {}
+    step_sequences = {}
+    option_source_refs = {}
     modes = set()
     for index, option in enumerate(items(review,'options','review',2,12)):
         path = f'options[{index}]'
@@ -106,8 +157,11 @@ def compare(review):
             errors.append(path + '.mode must be keep/adopt/adapt/replace')
         modes.add(mode)
         refs = id_list(option,'sourceIds',path,sources)
+        option_source_refs[oid]=refs
         science = id_list(option,'scienceIds',path,sources)
         read = [sources[x] for x in refs if sources[x]['access'] in ('full','partial')]
+        if mode != 'keep' and any(x['kind']=='plan' and x['id'] not in read_plan_ids for x in read):
+            errors.append(path + ' cites an original plan not recorded in the modality-specific plan searches')
         if mode in ('adopt','adapt') and not any(x['kind'] in ('plan','collection') for x in read):
             errors.append(path + ' requires a read original plan or workout collection')
         if mode == 'replace' and not read and not explicit_gap('searchGap'):
@@ -155,13 +209,17 @@ def compare(review):
             for s in steps:
                 if 'distance' in s:
                     unit = s['unit']
-                    bucket = distances.setdefault(unit,dict(knownTotal=0,knownWork=0,stepsWithDistance=0))
+                    bucket = distances.setdefault(unit,dict(knownTotal=0,knownWork=0,stepsWithDistance=0,workStepsWithDistance=0))
                     bucket['knownTotal'] += s['distance']
                     bucket['knownWork'] += s['distance'] if s['role']=='work' else 0
                     bucket['stepsWithDistance'] += 1
+                    bucket['workStepsWithDistance'] += int(s['role']=='work')
             if any(not isfinite(v) for bucket in distances.values() for v in bucket.values()):
                 raise ValueError('distance totals must be finite')
-            metrics[oid] = dict(totalMinutes=round(total,4),workMinutes=round(w,4),
+            # Keep only dose/role/target data for comparison. Relabeling the
+            # same prescription does not constitute a different intervention.
+            step_sequences[oid] = [(s['role'],s['time'],s.get('target'),s.get('distance'),s.get('unit')) for s in steps]
+            metrics[oid] = dict(totalMinutes=round(total,4),workMinutes=round(w,4),stepCount=len(steps),
                                 recoveryMinutes=round(r,4),workRepCount=len(work),
                                 longestWorkRepMinutes=round(max((s['time'] for s in work),default=0),4),
                                 workDensity=round(w/(w+r),4) if w+r else None,
@@ -174,6 +232,64 @@ def compare(review):
     keep = [a['id'] for a in options.values() if a['mode']=='keep']
     if len(keep) != 1 or len(modes) < 2:
         errors.append('Compare exactly one keep-current option with at least one different intervention')
+    # Compare an actual alternate with the same relevant prescribed dose:
+    # work minutes/distance for intervals; whole endurance minutes/distance
+    # where no main work is marked. Equal numbers do not establish equal load.
+    dose_comparison = {'status':'missing','gapDisclosed':documented_gap('doseMatchGap')}
+    match=review.get('doseMatch')
+    if match is None:
+        if not documented_gap('doseMatchGap'):
+            errors.append('Compare a dose-matched alternate to keep, or document why no credible comparable alternate fits')
+        else:
+            dose_comparison['status']='gap'
+            warnings.append('Dose-matched comparison unavailable: do not claim dose-matched superiority.')
+    elif require(match,('alternativeId','metric','whyComparable','structureChange'),'doseMatch'):
+        alt=match['alternativeId']; metric=match['metric']
+        if len(keep)!=1 or keep[0] not in metrics or alt not in metrics or alt==keep[0]:
+            errors.append('doseMatch.alternativeId must identify a complete non-keep option compared with keep')
+        elif metric not in ('workMinutes','workDistance','totalMinutes','totalDistance'):
+            errors.append('doseMatch.metric must be workMinutes/workDistance/totalMinutes/totalDistance')
+        else:
+            k=keep[0];a,b=metrics[k],metrics[alt]
+            if a['workMinutes']>0 and metric not in ('workMinutes','workDistance'):
+                errors.append('Dose-match main-set work for a prescribed work-based session, not only total session duration')
+            if step_sequences[k]==step_sequences[alt]:
+                errors.append('Dose-matched alternate must change actual structure or intensity, not only a label')
+            if read_plan_ids and not (set(option_source_refs.get(alt,[])) & read_plan_ids):
+                if documented_gap('planSearchGap'):
+                    warnings.append('Original-plan transfer gap disclosed; dose-matched alternate is not directly sourced to an inspected original plan.')
+                else:
+                    errors.append('Dose-matched alternate must connect to an inspected original plan when relevant originals are available')
+            x=y=None
+            if metric in ('workMinutes','totalMinutes'):
+                x,y=a[metric],b[metric]
+            else:
+                unit=match.get('unit')
+                if unit not in ('yd','m','km','mi'):
+                    errors.append('doseMatch.unit is required for a distance comparison (yd/m/km/mi)')
+                else:
+                    key,n=('knownWork','workStepsWithDistance') if metric=='workDistance' else ('knownTotal','stepsWithDistance')
+                    count='workRepCount' if metric=='workDistance' else 'stepCount'
+                    da,db=a['distancesByUnit'].get(unit,{}),b['distancesByUnit'].get(unit,{})
+                    if (da.get(n)!=a[count] or db.get(n)!=b[count] or
+                        not da.get(key,0)>0 or not db.get(key,0)>0):
+                        errors.append('Distance dose-match requires explicit complete same-unit distances; do not infer unknown distance as zero')
+                    else:
+                        x,y=da[key],db[key]
+            if x is not None and y is not None:
+                if metric=='workMinutes' and (x<=0 or y<=0):
+                    errors.append('Work-minute dose-match requires positive main-set work; choose endurance total if no work is prescribed')
+                same=abs(x-y)<=0.01 and x>0 and y>0
+                if not same:
+                    errors.append('Claimed dose match fails arithmetic: keep and alternate must have the same relevant positive prescribed dose')
+                if set(a['workTargets'])!=set(b['workTargets']):
+                    warnings.append('Main-set target labels differ: matching prescribed quantity does not establish same intensity or physiological load.')
+                dose_comparison=dict(status='matched' if same else 'unmatched',alternativeId=alt,
+                                     metric=metric,unit=match.get('unit') if 'Distance' in metric else 'min',
+                                     keep=round(x,4),alternate=round(y,4),delta=round(y-x,4),
+                                     timeBasis={'keep':a['timeBasis'],'alternate':b['timeBasis']},
+                                     workTargetLabelsMatch=set(a['workTargets'])==set(b['workTargets']),
+                                     gapDisclosed=documented_gap('doseMatchGap'))
     require(review,('selectedId','whyPreferred','whyNotStrongest','conditions','fallback'), 'review')
     selected = review.get('selectedId')
     if not isinstance(selected,str) or selected not in options:
@@ -196,6 +312,7 @@ def compare(review):
             delta[k]=round(a-b,4) if a is not None and b is not None else None
     return dict(passed=not errors,errors=errors,warnings=warnings,
                 options=metrics,selectedId=selected,selectedVersusKeep=delta,
+                planDiscovery=plan_discovery,doseMatchedComparison=dose_comparison,
                 reviewOnly=True,notApproval=True,
                 note='Receipt completeness and arithmetic only. Source claims, athlete fit, physiological cost, safety and coaching quality require original inspection and judgment. No plan, database or decision is written.')
 

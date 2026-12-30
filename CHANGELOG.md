@@ -1,3 +1,7 @@
+## 0.15.2
+
+- Substantial key-workout reviews must identify target modality, document actual external original-plan discovery across relevant independent originals or a specific gap, and compare a meaningful actual dose-matched alternative, not solely a higher-volume source session. Original-plan provenance and computed dose-match receipts are structural checks, not evidence or physiological validity.
+
 ## 0.15.1
 
 - Candidate plan-family discovery (plan/training_plan) now includes partial training_plan_outline sources, with original kind, access status and page metadata preserved. Exact catalog and search kind semantics are unchanged.
