@@ -142,5 +142,5 @@ Garmin alone is sufficient when it contains the athlete's history. Repeated Garm
 
 Use knowledge_status, knowledge_catalog, knowledge_search, knowledge_page and knowledge_sync for the optional owner-private local mirror. See [source library](source-library.md). No automatic remote Drive OAuth or sync; use authorized host connector live discovery when appropriate. PDF extraction is not proof of document completeness.
 
-## Workout design feedback loop (0.15.0)
-Use forge226_knowledge_candidates to discover varied original-source page leads and forge226_workout_design_review to compute the workout comparison and check its evidence receipt. See [workout design loop](workout-design-loop.md) for inputs. Both keep the active plan and decisions unchanged; the library may refresh only its private cache. Review arithmetic is not a coaching or citation validation.
+## Workout design feedback loop (0.15.1)
+Use forge226_knowledge_candidates to discover varied original-source page leads and forge226_workout_design_review to compute the workout comparison and check its evidence receipt. Candidate plan-family filters include training_plan_outline, unlike exact catalog/search filters; query workout_collection and coaching_manual separately and inspect original status/coverage. See [workout design loop](workout-design-loop.md) for inputs. Both keep the active plan and decisions unchanged; the library may refresh only its private cache. Review arithmetic is not a coaching or citation validation.

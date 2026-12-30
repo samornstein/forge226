@@ -202,7 +202,7 @@ class WorkoutDesignTest(unittest.TestCase):
             process=subprocess.run(['sh',str(ROOT/'bin/launch')],input=''.join(json.dumps(m)+'\n' for m in messages),
                                    env=env,text=True,capture_output=True,timeout=20,check=True)
             rows=[json.loads(line)['result'] for line in process.stdout.splitlines()]
-            self.assertEqual(rows[0]['serverInfo']['version'],'0.15.0')
+            self.assertEqual(rows[0]['serverInfo']['version'],'0.15.1')
             names={x['name'] for x in rows[1]['tools']}
             self.assertTrue({'forge226_workout_design_review','forge226_knowledge_candidates'}<=names)
             self.assertFalse(rows[2]['isError'])

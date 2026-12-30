@@ -1,3 +1,8 @@
+## 0.15.1
+
+- Candidate plan-family discovery (plan/training_plan) now includes partial training_plan_outline sources, with original kind, access status and page metadata preserved. Exact catalog and search kind semantics are unchanged.
+- Documented explicit discovery of personal workout collections, coaching manuals and other genres; added real-PDF coverage test.
+
 ## 0.15.0
 
 - Added a mandatory source-to-prescription design loop for material key-workout series, with explicit keep/adopt/adapt/replace comparison, original prescription and scientific transfer, complete structured dose, and observed outcome gates.
