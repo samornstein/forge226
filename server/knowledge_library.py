@@ -417,7 +417,8 @@ class Library:
                 'note': 'Week labels and table-row hits are candidates; verify the actual table or surrounding pages. '
                         'Text extraction may reorder tables; inspect the PDF before quoting prescriptions.'}
 
-    def _search_matches(self, query, *, discipline='', kind='', source='', week=None):
+    def _search_matches(self, query, *, discipline='', kind='', source='', week=None,
+                        include_plan_outlines=False):
         if not isinstance(query, str) or len(query) > 500:
             raise ValueError('Query maximum 500 characters')
         if any(not isinstance(x,str) or len(x)>500 for x in (discipline,kind,source)):
@@ -432,7 +433,12 @@ class Library:
             docs = self._select([self._public(row) for row in conn.execute('SELECT * FROM documents')], source)
             results = []
             for doc in docs:
-                if doc['error'] or not self._matches(doc, discipline, kind):
+                matches_kind = self._matches(doc, discipline, kind)
+                # Discovery broadens a plan family to its partial outlines, without
+                # changing the exact catalog/search filter or the document metadata.
+                if include_plan_outlines and canonical_kind(kind) == 'training_plan':
+                    matches_kind = matches_kind or self._matches(doc, discipline, 'training_plan_outline')
+                if doc['error'] or not matches_kind:
                     continue
                 name = (doc['title'] + ' ' + doc['relativePath']).casefold()
                 for row in conn.execute('SELECT page,content FROM pages WHERE document_id=?', (doc['id'],)):
@@ -489,9 +495,13 @@ class Library:
             found={}
             query_receipts=[]
             for q in family['queries']:
-                matches=self._search_matches(**q)
+                matches=self._search_matches(**q,include_plan_outlines=True)
+                kind=canonical_kind(q.get('kind',''))
+                included=(['training_plan','training_plan_outline'] if kind=='training_plan'
+                          else [kind] if kind else None)
                 query_receipts.append(dict(q,totalMatches=len(matches),
-                                           distinctSources=len({h['source']['id'] for h in matches})))
+                                           distinctSources=len({h['source']['id'] for h in matches}),
+                                           includedKinds=included))
                 for hit in matches:
                     key=(hit['source']['id'],hit['physicalPage'])
                     if key not in found or hit['score']>found[key]['score']:
@@ -512,6 +522,8 @@ class Library:
                                matches=diversified,truncated=len(ranked)>len(diversified)))
         return dict(families=output,sync=receipt,
                     note='Lexical leads diversified by source, not an exhaustive or ranked coaching recommendation. '
+                         'Plan-family queries include partial training plan outlines; inspect actual kind, status and coverage. '
+                         'Exact catalog/search filters are unchanged. Search workout collections and coaching manuals separately. '
                          'Inspect the actual page, week/day, adjacent progression and research before use. '
                          'No-match is a query result, not proof of absent evidence; try alternate terms or the host.')
 

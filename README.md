@@ -1,4 +1,4 @@
-# Forge226 Coach — local plugin 0.15.0
+# Forge226 Coach — local plugin 0.15.1
 
 This package includes the coaching skill AND working data tools. Keep the complete folder together; SKILL.md alone cannot provide the integrations.
 
@@ -113,5 +113,5 @@ Existing installations should read [the upgrade guide](UPGRADE.md) first.
 
 The optional owner-private source library supports live mirrored-folder discovery, page-level extraction, source filtering and precise PDF citations. It never alters the athlete database or syncs files to another service. See [Knowledge Library](KNOWLEDGE-LIBRARY.md). Without a local mirror, use the authorized host Drive connector and verify actual PDF pages.
 
-## Evidence-to-workout design loop (0.15.0)
+## Evidence-to-workout design loop (0.15.1)
 For substantial key-workout design or a progression audit, use [the source-to-prescription loop](skills/forge226-coach/references/workout-design-loop.md). The local library adds diverse multi-family page leads; the comparison receipt computes normalized work/recovery, longest repetition, density and duration, and checks supporting source and coaching rationale fields. The coach must inspect originals and choose the appropriate dose. Nothing here saves or activates training, and a structural pass is not evidence of physiological validity.

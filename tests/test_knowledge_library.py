@@ -205,6 +205,46 @@ class RealPDFTests(unittest.TestCase):
         self.assertEqual(x['failureCount'],1)
         self.assertEqual(x['indexed'],0)
 
+    def test_candidate_plan_alias_broadens_partial_outline_only(self):
+        files=[
+            ('04 - Running/Plan.pdf','PLAN','plan','Complete — Original PDF'),
+            ('04 - Running/Outline.pdf','OUT','training_plan_outline','Partial — outline'),
+            ('04 - Running/Collection.pdf','COL','workout_collection','Complete — Original PDF'),
+            ('04 - Running/Manual.pdf','MAN','coaching_manual','Complete — Original PDF')]
+        rows=[]
+        for path,sid,kind,status in files:
+            pdf=self.root/path
+            make_pdf(pdf,['Week 3 threshold 4 x 5 minutes'])
+            rows.append(dict(relativePath=path,sourceId=sid,kind=kind,discipline='running',
+                             pageCount='1',sha256=hashlib.sha256(pdf.read_bytes()).hexdigest(),
+                             status=status))
+        self.manifest(rows)
+        app=App(self.data)
+        try:
+            for alias in ('plan','training_plan'):
+                result=app.call('forge226_knowledge_candidates',{'request':{'families':[
+                    {'family':'plans','queries':[{'query':'threshold','discipline':'run','kind':alias}]}]}})
+                f=result['families'][0]
+                self.assertEqual({h['source']['sourceId'] for h in f['matches']},{'PLAN','OUT'})
+                self.assertEqual(f['queries'][0]['includedKinds'],['training_plan','training_plan_outline'])
+                outline=next(h for h in f['matches'] if h['source']['sourceId']=='OUT')
+                self.assertEqual(outline['physicalPage'],1)
+                self.assertEqual(outline['source']['kind'],'training_plan_outline')
+                self.assertEqual(outline['source']['status'],'Partial — outline')
+                self.assertFalse(outline['source']['catalogClaimsComplete'])
+                self.assertEqual(app.call('forge226_knowledge_catalog',{'kind':alias})['total'],1)
+                exact=app.call('forge226_knowledge_search',{'query':'threshold','kind':alias})
+                self.assertEqual({h['source']['sourceId'] for h in exact['matches']},{'PLAN'})
+            genre=app.call('forge226_knowledge_candidates',{'request':{'families':[
+                {'family':'support','queries':[{'query':'threshold','kind':'workout_collection'},
+                                               {'query':'threshold','kind':'coaching_manual'}]}]}})
+            self.assertEqual({h['source']['sourceId'] for h in genre['families'][0]['matches']},{'COL','MAN'})
+            original=app.call('forge226_knowledge_page',{'source':'OUT','page':1})
+            self.assertIn('4 x 5 minutes',original['text'])
+            self.assertFalse(original['source']['catalogClaimsComplete'])
+        finally:
+            app.garmin.close();app.strava.close()
+
     def test_real_pdf_extraction_and_mcp_e2e(self):
         a = self.root/'03 - Cycling'/'Plan.pdf'
         make_pdf(a,['Week 1 easy','Week 2 3 x 8 minutes at threshold'])
@@ -250,7 +290,7 @@ class RealPDFTests(unittest.TestCase):
                               input=''.join(json.dumps(m)+'\n' for m in messages),
                               capture_output=True,text=True,env=env,timeout=20,check=True)
         rows = [json.loads(line)['result'] for line in proc.stdout.splitlines()]
-        self.assertEqual(rows[0]['serverInfo']['version'],'0.15.0')
+        self.assertEqual(rows[0]['serverInfo']['version'],'0.15.1')
         self.assertIn('forge226_knowledge_page',{x['name'] for x in rows[1]['tools']})
         self.assertFalse(rows[2]['isError'])
         self.assertIn('threshold',rows[2]['structuredContent']['text'])

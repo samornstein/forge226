@@ -26,7 +26,12 @@ good workout is a valid decision. A citation is not implementation.
 - Use `forge226_knowledge_candidates` with discipline-specific and multisport plans,
   original athlete collections, relevant research and alternative structure/synonym
   searches. The tool refreshes the configured mirrored folder once and returns diversified
-  page leads grouped by query family. A hit, title, or result count is not a workout
+  page leads grouped by query family. Candidate discovery using plan/training_plan
+  also includes training_plan_outline; original kind/status are preserved. Search
+  workout_collection and coaching_manual separately (and other relevant genres) to
+  include personal workout examples and original coaching methodology. Inspect
+  partial outlines only for the exact workouts/pages and dose that are present;
+  do not infer missing full-program weeks. A hit, title, or result count is not a workout
   verification. If unavailable, use authorized host connectors and live folder/catalog
   discovery, following source-library.md. Do not claim to have searched every source.
 - Prefer two or more credible independent families when available, including alternatives
@@ -121,8 +126,13 @@ add new background jobs or auto-write preferences.
 ],"limitPerFamily":6}}
 ```
 Provide one to eight families, one to four literal queries each (max 20 overall), optional
-discipline/kind/week per query. Leads are diverse by document, with exact query/page counts
-and truncation; not semantic matches or exhaustive evidence. Open candidate pages and
+discipline/kind/week per query. Plan-family aliases in this candidate tool include
+training_plan and training_plan_outline; query receipts list includedKinds. Exact
+knowledge_catalog and knowledge_search retain exact kind semantics. Explicitly query
+workout_collection, coaching_manual, research and other relevant genres as appropriate.
+Leads are diverse by document, with exact query/page counts and truncation; not semantic
+matches or exhaustive evidence. Retain original genre/access status and the exact
+available content, particularly when considering partial outlines. Open candidate pages and
 repeat alternative synonyms or host searches if the result is narrow.
 
 **forge226_workout_design_review** input `{"review": {...}}`. This is a private, non-saving

@@ -1,6 +1,6 @@
-# Forge226 0.15.0 upgrade
+# Forge226 0.15.1 upgrade
 
-Version 0.15.0 adds the read-only workout-design comparison receipt and diverse page-discovery tool. No athlete database schema or saved-plan model change is required. Use the existing preflight and marketplace rollback procedure. The prior 0.14 series compatibility notes below remain relevant.
+The 0.15 series adds the read-only workout-design comparison receipt and diverse page-discovery tool. Version 0.15.1 also includes partial plan outlines in candidate discovery without changing the exact catalog/search filters. No athlete database schema or saved-plan model change is required. Use the existing preflight and marketplace rollback procedure. The prior 0.14 series compatibility notes below remain relevant.
 
 One release includes coaching context and decision history, eight-week sport and recovery reviews, selected FIT work laps, travel and workout checks, local tracker updates and a collaborative race-to-session review. See skills/forge226-coach/references/integrated-review.md. The hosted dashboard and Garmin transport remain unchanged.
 
